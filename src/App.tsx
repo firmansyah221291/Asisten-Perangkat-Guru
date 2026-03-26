@@ -51,6 +51,7 @@ export default function App() {
   const [topic, setTopic] = useState("");
   const [learningObjective, setLearningObjective] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isTestingKey, setIsTestingKey] = useState(false);
   const [result, setResult] = useState("");
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -60,10 +61,37 @@ export default function App() {
   const resultRef = useRef<HTMLDivElement>(null);
 
   const handleSaveSettings = () => {
-    localStorage.setItem('gemini_api_key', tempApiKey);
-    setUserApiKey(tempApiKey);
+    localStorage.setItem('gemini_api_key', tempApiKey.trim());
+    setUserApiKey(tempApiKey.trim());
     setIsSettingsOpen(false);
     alert("Pengaturan API berhasil disimpan!");
+  };
+
+  const handleTestKey = async () => {
+    if (!tempApiKey.trim()) {
+      alert("Harap masukkan API Key terlebih dahulu.");
+      return;
+    }
+    setIsTestingKey(true);
+    try {
+      const output = await generateTeachingMaterial({
+        type: "ice-breaking",
+        subject: "Test",
+        grade: "Kelas 1",
+        topic: "Test",
+        learningObjective: "Test Connection",
+        apiKey: tempApiKey.trim()
+      });
+      if (output.startsWith("Kesalahan:") || output.startsWith("Terjadi kesalahan")) {
+        alert("Koneksi Gagal: " + output);
+      } else {
+        alert("Koneksi Berhasil! API Key Anda valid.");
+      }
+    } catch (e) {
+      alert("Koneksi Gagal: Terjadi kesalahan teknis.");
+    } finally {
+      setIsTestingKey(false);
+    }
   };
 
   const handleGenerate = async () => {
@@ -368,19 +396,29 @@ export default function App() {
                   </p>
                 </div>
               </div>
-              <div className="p-6 bg-slate-50 flex gap-3">
+              <div className="p-6 bg-slate-50 flex flex-col gap-3">
+                <div className="flex gap-3">
+                  <button 
+                    onClick={handleTestKey}
+                    disabled={isTestingKey}
+                    className="flex-1 px-4 py-2.5 border border-emerald-200 text-emerald-700 font-bold rounded-xl hover:bg-emerald-50 transition-all text-sm flex items-center justify-center gap-2"
+                  >
+                    {isTestingKey ? <Loader2 className="animate-spin w-4 h-4" /> : <Sparkles size={16} />}
+                    Tes Koneksi
+                  </button>
+                  <button 
+                    onClick={handleSaveSettings}
+                    className="flex-1 px-4 py-2.5 bg-emerald-600 text-white font-bold rounded-xl hover:bg-emerald-700 transition-all text-sm flex items-center justify-center gap-2"
+                  >
+                    <Save size={18} />
+                    Simpan
+                  </button>
+                </div>
                 <button 
                   onClick={() => setIsSettingsOpen(false)}
-                  className="flex-1 px-4 py-2.5 border border-slate-200 text-slate-600 font-bold rounded-xl hover:bg-white transition-all text-sm"
+                  className="w-full px-4 py-2 text-slate-500 font-medium hover:text-slate-700 transition-all text-xs"
                 >
-                  Batal
-                </button>
-                <button 
-                  onClick={handleSaveSettings}
-                  className="flex-1 px-4 py-2.5 bg-emerald-600 text-white font-bold rounded-xl hover:bg-emerald-700 transition-all text-sm flex items-center justify-center gap-2"
-                >
-                  <Save size={18} />
-                  Simpan
+                  Tutup
                 </button>
               </div>
             </motion.div>

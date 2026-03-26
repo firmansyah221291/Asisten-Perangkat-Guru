@@ -14,7 +14,16 @@ interface GenerateParams {
 export const generateTeachingMaterial = async (params: GenerateParams): Promise<string> => {
   const { type, subject, grade, topic, learningObjective, apiKey } = params;
 
-  const currentApiKey = apiKey || process.env.GEMINI_API_KEY || "";
+  // Helper to check if a key is a placeholder
+  const isPlaceholder = (key: string) => !key || key.includes("MY_GEMINI_API_KEY") || key.length < 10;
+
+  const systemApiKey = process.env.GEMINI_API_KEY || "";
+  const currentApiKey = (apiKey && !isPlaceholder(apiKey)) ? apiKey.trim() : systemApiKey;
+
+  if (isPlaceholder(currentApiKey)) {
+    return "Kesalahan: API Key tidak valid atau belum dikonfigurasi. Silakan masukkan API Key yang valid di menu Pengaturan API (ikon roda gigi).";
+  }
+
   const ai = new GoogleGenAI({ apiKey: currentApiKey });
 
   let prompt = "";
@@ -87,8 +96,17 @@ export const generateTeachingMaterial = async (params: GenerateParams): Promise<
       contents: prompt,
     });
     return response.text || "Gagal menghasilkan materi. Silakan coba lagi.";
-  } catch (error) {
+  } catch (error: any) {
     console.error("Gemini Error:", error);
-    return "Terjadi kesalahan saat menghubungi AI. Pastikan API Key sudah terpasang.";
+    
+    if (error?.message?.includes("API_KEY_INVALID") || error?.message?.includes("invalid API key")) {
+      return "Kesalahan: API Key tidak valid. Silakan periksa kembali API Key Anda di menu Pengaturan API.";
+    }
+    
+    if (error?.message?.includes("quota") || error?.message?.includes("429")) {
+      return "Kesalahan: Kuota API telah habis atau terlalu banyak permintaan. Silakan coba lagi nanti.";
+    }
+
+    return `Terjadi kesalahan saat menghubungi AI: ${error?.message || "Kesalahan tidak diketahui"}. Pastikan koneksi internet stabil dan API Key sudah benar.`;
   }
 };
