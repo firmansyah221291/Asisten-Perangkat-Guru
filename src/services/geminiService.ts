@@ -1,7 +1,5 @@
 import { GoogleGenAI, GenerateContentResponse } from "@google/genai";
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
-
 export type MaterialType = "modul-ajar" | "materi-literasi" | "asesmen" | "ice-breaking" | "asesmen-ide";
 
 interface GenerateParams {
@@ -10,10 +8,14 @@ interface GenerateParams {
   grade: string;
   topic: string;
   learningObjective: string;
+  apiKey?: string;
 }
 
 export const generateTeachingMaterial = async (params: GenerateParams): Promise<string> => {
-  const { type, subject, grade, topic, learningObjective } = params;
+  const { type, subject, grade, topic, learningObjective, apiKey } = params;
+
+  const currentApiKey = apiKey || process.env.GEMINI_API_KEY || "";
+  const ai = new GoogleGenAI({ apiKey: currentApiKey });
 
   let prompt = "";
 
