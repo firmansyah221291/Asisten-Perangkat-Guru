@@ -58,6 +58,45 @@
   @apply font-bold text-emerald-950;
 }
 
+/* Custom Kop RPP / Modul Ajar Styles */
+.official-kop-rpp {
+  text-align: center !important;
+  margin-bottom: 24pt !important;
+  padding-bottom: 12px !important;
+  border-bottom: 4px double #0f172a !important; /* Elegant double border */
+  width: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.official-kop-rpp .kop-title {
+  font-size: 16pt !important;
+  font-weight: 800 !important;
+  color: #0f172a !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+  margin-bottom: 4px !important;
+  line-height: 1.2 !important;
+}
+
+.official-kop-rpp .kop-school {
+  font-size: 14pt !important;
+  font-weight: 700 !important;
+  color: #1e293b !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+  margin: 0 !important;
+  line-height: 1.2 !important;
+}
+
+/* Hide first generated h1 inside the markdown when custom Kop is present */
+.official-kop-rpp ~ h1:first-of-type,
+.official-kop-rpp ~ div h1:first-of-type {
+  display: none !important;
+}
+
 .custom-scrollbar::-webkit-scrollbar {
   width: 6px;
 }
@@ -81,10 +120,10 @@
     width: 100% !important;
   }
 
-  /* Force standard Indonesian school A4 margin specifications: Top=30mm, Right=30mm, Bottom=30mm, Left=40mm (Gutter) */
+  /* Force standard Indonesian school A4 margin specifications: Top 2cm, Right 1cm, Bottom 1cm, Left 2cm */
   @page {
     size: A4 portrait;
-    margin: 30mm 30mm 30mm 40mm !important;
+    margin: 2cm 1cm 1cm 2cm !important;
   }
 
   /* Hide sidebar, headers, input forms, dynamic options, maps, buttons, and settings panels */

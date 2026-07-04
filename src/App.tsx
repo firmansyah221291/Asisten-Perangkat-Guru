@@ -497,7 +497,7 @@ export default function App() {
         <style>
           @page Section1 {
             size: 21cm 29.7cm;
-            margin: 3cm 3cm 3cm 4cm; /* Official Indonesian school/work standard (Margin 4 3 3 3) */
+            margin: 2cm 1cm 1cm 2cm; /* Top 2cm, Right 1cm, Bottom 1cm, Left 2cm */
           }
           div.Section1 {
             page: Section1;
@@ -987,7 +987,7 @@ export default function App() {
       });
 
       const opt = {
-        margin:       [15, 15, 15, 15],
+        margin:       [20, 20, 10, 10], // top, left, bottom, right in mm
         filename:     fileName,
         image:        { type: 'jpeg', quality: 0.98 },
         html2canvas:  { scale: 2, useCORS: true, logging: false },
@@ -1138,6 +1138,45 @@ export default function App() {
             .emoji, .badge, button, svg {
               display: none !important;
             }
+
+            /* Custom Kop RPP / Modul Ajar Styles */
+            .official-kop-rpp {
+              text-align: center !important;
+              margin-bottom: 24pt !important;
+              padding-bottom: 12px !important;
+              border-bottom: 4px double #0f172a !important; /* Elegant double border */
+              width: 100% !important;
+              display: flex !important;
+              flex-direction: column !important;
+              align-items: center !important;
+              justify-content: center !important;
+            }
+
+            .official-kop-rpp .kop-title {
+              font-size: 16pt !important;
+              font-weight: 800 !important;
+              color: #0f172a !important;
+              text-transform: uppercase !important;
+              letter-spacing: 0.05em !important;
+              margin-bottom: 4px !important;
+              line-height: 1.2 !important;
+            }
+
+            .official-kop-rpp .kop-school {
+              font-size: 14pt !important;
+              font-weight: 700 !important;
+              color: #1e293b !important;
+              text-transform: uppercase !important;
+              letter-spacing: 0.05em !important;
+              margin: 0 !important;
+              line-height: 1.2 !important;
+            }
+
+            /* Hide first generated h1 inside the markdown when custom Kop is present */
+            .official-kop-rpp ~ h1:first-of-type,
+            .official-kop-rpp ~ div h1:first-of-type {
+              display: none !important;
+            }
             
             @media print {
               body {
@@ -1147,7 +1186,7 @@ export default function App() {
               }
               @page {
                 size: A4 portrait;
-                margin: 20mm !important;
+                margin: 2cm 1cm 1cm 2cm !important;
               }
             }
           </style>
@@ -1385,6 +1424,45 @@ export default function App() {
             .emoji, .badge, button, svg {
               display: none !important; /* Hide interactive icons, svgs or buttons in pure print export */
             }
+
+            /* Custom Kop RPP / Modul Ajar Styles */
+            .official-kop-rpp {
+              text-align: center !important;
+              margin-bottom: 24pt !important;
+              padding-bottom: 12px !important;
+              border-bottom: 4px double #0f172a !important; /* Elegant double border */
+              width: 100% !important;
+              display: flex !important;
+              flex-direction: column !important;
+              align-items: center !important;
+              justify-content: center !important;
+            }
+
+            .official-kop-rpp .kop-title {
+              font-size: 16pt !important;
+              font-weight: 800 !important;
+              color: #0f172a !important;
+              text-transform: uppercase !important;
+              letter-spacing: 0.05em !important;
+              margin-bottom: 4px !important;
+              line-height: 1.2 !important;
+            }
+
+            .official-kop-rpp .kop-school {
+              font-size: 14pt !important;
+              font-weight: 700 !important;
+              color: #1e293b !important;
+              text-transform: uppercase !important;
+              letter-spacing: 0.05em !important;
+              margin: 0 !important;
+              line-height: 1.2 !important;
+            }
+
+            /* Hide first generated h1 inside the markdown when custom Kop is present */
+            .official-kop-rpp ~ h1:first-of-type,
+            .official-kop-rpp ~ div h1:first-of-type {
+              display: none !important;
+            }
             
             /* Universal print styles to force background colors, page size, and clean margins */
             * {
@@ -1403,7 +1481,7 @@ export default function App() {
               }
               @page {
                 size: A4 portrait;
-                margin: 30mm 30mm 30mm 40mm !important; /* Official Indonesian school standard (Margin 4 3 3 3) */
+                margin: 2cm 1cm 1cm 2cm !important;
               }
               table {
                 page-break-inside: auto;
@@ -2515,6 +2593,12 @@ export default function App() {
 
                   <div className="p-8 md:p-12 overflow-x-auto">
                     <div className="markdown-body w-full" id="printable-result">
+                      {selectedType === "modul-ajar" && (
+                        <div className="official-kop-rpp">
+                          <div className="kop-title">RENCANA PELAKSANAAN PEMBELAJARAN</div>
+                          <div className="kop-school">{namaLembaga || "NAMA SEKOLAH"}</div>
+                        </div>
+                      )}
                       <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>{result}</ReactMarkdown>
                     </div>
                   </div>
@@ -2696,6 +2780,12 @@ export default function App() {
                     {/* Fully Rendered Text Body */}
                     <div className="p-8 md:p-12 overflow-x-auto min-h-[400px]">
                       <div className="markdown-body w-full max-w-none text-slate-800" id="printable-history-result">
+                        {selectedHistoryItem.type === "modul-ajar" && (
+                          <div className="official-kop-rpp">
+                            <div className="kop-title">RENCANA PELAKSANAAN PEMBELAJARAN</div>
+                            <div className="kop-school">{selectedHistoryItem.inputs?.namaLembaga || "NAMA SEKOLAH"}</div>
+                          </div>
+                        )}
                         <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>
                           {selectedHistoryItem.result}
                         </ReactMarkdown>
