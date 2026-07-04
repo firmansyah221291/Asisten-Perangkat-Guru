@@ -16,35 +16,180 @@
 }
 
 .markdown-body h1 {
-  @apply text-3xl font-bold mb-4 mt-6 text-emerald-800;
+  @apply text-3xl font-display font-bold mb-6 mt-8 text-emerald-900 border-b-2 border-emerald-100 pb-3;
 }
 .markdown-body h2 {
-  @apply text-2xl font-semibold mb-3 mt-5 text-emerald-700;
+  @apply text-2xl font-display font-semibold mb-4 mt-8 text-emerald-800 bg-emerald-50/50 px-4 py-2 rounded-xl border-l-4 border-emerald-500;
 }
 .markdown-body h3 {
-  @apply text-xl font-medium mb-2 mt-4 text-emerald-600;
+  @apply text-xl font-display font-medium mb-3 mt-6 text-emerald-700 underline underline-offset-4 decoration-emerald-200;
 }
 .markdown-body p {
-  @apply mb-4 leading-relaxed;
+  @apply mb-4 leading-relaxed text-slate-700;
 }
 .markdown-body ul {
-  @apply list-disc pl-6 mb-4 space-y-2;
+  @apply list-disc pl-6 mb-6 space-y-2 text-slate-700;
 }
 .markdown-body ol {
-  @apply list-decimal pl-6 mb-4 space-y-2;
+  @apply list-decimal pl-6 mb-6 space-y-2 text-slate-700;
 }
 .markdown-body table {
-  @apply w-full border-collapse mb-6 bg-white shadow-sm rounded-lg overflow-hidden;
+  @apply w-full border-collapse mb-8 bg-white shadow-md rounded-2xl overflow-hidden border border-emerald-100;
 }
 .markdown-body th {
-  @apply bg-emerald-50 border border-emerald-100 p-3 text-left font-semibold text-emerald-900;
+  @apply bg-emerald-600 border-b border-emerald-500 p-4 text-left font-bold text-white uppercase tracking-wider text-xs;
 }
 .markdown-body td {
-  @apply border border-emerald-50 p-3 text-slate-700;
+  @apply border-b border-emerald-50 p-4 text-slate-700 text-sm leading-relaxed align-top;
+}
+.markdown-body tr:nth-child(even) {
+  @apply bg-emerald-50/30;
+}
+.markdown-body tr:last-child td {
+  @apply border-b-0;
 }
 .markdown-body blockquote {
-  @apply border-l-4 border-emerald-500 pl-4 italic my-4 text-slate-600;
+  @apply border-l-4 border-emerald-500 bg-emerald-50/50 px-6 py-4 italic my-6 text-slate-600 rounded-r-2xl;
+}
+.markdown-body hr {
+  @apply my-10 border-emerald-100;
 }
 .markdown-body strong {
-  @apply font-bold text-emerald-900;
+  @apply font-bold text-emerald-950;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  @apply bg-slate-100 rounded-full;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  @apply bg-slate-300 rounded-full hover:bg-emerald-300 transition-colors;
+}
+
+@media print {
+  /* Set base font and background colors */
+  html, body {
+    background-color: #ffffff !important;
+    color: #1e293b !important;
+    font-family: "Inter", "Arial", sans-serif !important;
+    font-size: 10.5pt !important;
+    line-height: 1.625 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+
+  /* Force standard Indonesian school A4 margin specifications: Top=30mm, Right=30mm, Bottom=30mm, Left=40mm (Gutter) */
+  @page {
+    size: A4 portrait;
+    margin: 30mm 30mm 30mm 40mm !important;
+  }
+
+  /* Hide sidebar, headers, input forms, dynamic options, maps, buttons, and settings panels */
+  aside, 
+  header, 
+  section:not(.print-include),
+  div:has(> button),
+  button, 
+  svg,
+  .no-print,
+  .print-hide,
+  .bg-slate-50\/70, /* Hides download panel */
+  div[class*="bg-emerald-800"] /* Hides success banner */ {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  /* Frame print content precisely as a standalone paper sheet */
+  #printable-result,
+  #printable-history-result,
+  .print-focus-target {
+    display: block !important;
+    visibility: visible !important;
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    overflow: visible !important;
+  }
+
+  /* Force headers onto separate pages precisely matching the preview structure */
+  .markdown-body h1,
+  .markdown-body h2 {
+    page-break-before: always !important;
+    break-before: always !important;
+    break-inside: avoid !important;
+    margin-top: 24pt !important;
+    margin-bottom: 12pt !important;
+    padding-top: 12pt !important;
+  }
+
+  /* Avoid page breaks right inside key titles or single lines */
+  .markdown-body h1,
+  .markdown-body h2,
+  .markdown-body h3,
+  .markdown-body h4,
+  .markdown-body h5,
+  .markdown-body h6 {
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+  }
+
+  /* First header inside document shouldn't force blank first page */
+  .markdown-body h1:first-of-type,
+  .markdown-body h2:first-of-type,
+  .markdown-body h1 + h2 {
+    page-break-before: avoid !important;
+    break-before: avoid !important;
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+  }
+
+  /* Deep tables layout style structure */
+  .markdown-body table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    margin: 16pt 0 !important;
+    page-break-inside: auto !important;
+  }
+
+  .markdown-body tr {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  .markdown-body th {
+    background-color: #059669 !important;
+    color: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .markdown-body tr:nth-child(even) td {
+    background-color: #f0fdf4 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .markdown-body blockquote {
+    border-left: 4px solid #10b981 !important;
+    background-color: #f0fdf4 !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Enable background visual shading graphics */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
 }
