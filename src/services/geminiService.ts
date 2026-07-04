@@ -55,30 +55,41 @@ export const generateKDSuggestions = async (params: { subject: string; grade: st
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ subject, grade, topic, cp, apiKey }),
       });
-      const data = await response.json();
-      if (data.success) {
-        return data.suggestions;
+      const contentType = response.headers.get("content-type");
+      if (response.ok && contentType && contentType.includes("application/json")) {
+        const data = await response.json();
+        if (data.success) {
+          return data.suggestions;
+        } else {
+          throw new Error(data.error || "Gagal mendapatkan saran KD.");
+        }
       } else {
-        throw new Error(data.error || "Gagal mendapatkan saran KD.");
+        throw new Error(`Server returned status ${response.status} (non-JSON)`);
       }
     } catch (err: any) {
-      console.error("Client KD Suggestion Error:", err);
-      return ["Gagal mendapatkan saran KD dari server. Silakan coba lagi."];
+      console.warn("Client KD Suggestion Server Fetch Error, falling back to direct browser generation:", err);
     }
   }
 
-  const currentApiKey = apiKey || process.env.GEMINI_API_KEY || "";
+  const currentApiKey = apiKey || 
+    (typeof window !== "undefined" ? localStorage.getItem('gemini_api_key') : "") || 
+    (typeof process !== "undefined" ? process.env.GEMINI_API_KEY : "") || 
+    "";
+
   if (!currentApiKey.trim()) {
     console.error("KD Suggestion Error: GEMINI_API_KEY is missing");
-    return ["Kunci API Gemini tidak ditemukan. Bapak/Ibu Guru dipersilakan untuk menambahkan Kunci API sendiri di menu 'Pengaturan API' di kanan atas layar."];
+    return ["Kunci API Gemini tidak ditemukan. Bapak/Ibu Guru dipersilakan untuk menambahkan Kunci API sendiri di menu 'Pengaturan API' di kanan atas layar untuk melanjutkan secara mandiri."];
   }
+  const isBrowser = typeof window !== "undefined";
   const ai = new GoogleGenAI({ 
     apiKey: currentApiKey,
-    httpOptions: {
-      headers: {
-        'User-Agent': 'aistudio-build',
+    ...(isBrowser ? {} : {
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build',
+        }
       }
-    }
+    })
   });
 
   const prompt = `Bertindaklah sebagai ahli kurikulum. Berikan 5-8 Kompetensi Dasar (KD) atau Indikator Capaian Pembelajaran yang relevan untuk:
@@ -204,29 +215,40 @@ export const generateTeachingMaterial = async (params: GenerateParams): Promise<
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type, subject, grade, topic, learningObjective, apiKey, details }),
       });
-      const data = await response.json();
-      if (data.success) {
-        return data.result;
+      const contentType = response.headers.get("content-type");
+      if (response.ok && contentType && contentType.includes("application/json")) {
+        const data = await response.json();
+        if (data.success) {
+          return data.result;
+        } else {
+          throw new Error(data.error || "Gagal menghasilkan modul.");
+        }
       } else {
-        throw new Error(data.error || "Gagal menghasilkan modul.");
+        throw new Error(`Server returned status ${response.status} (non-JSON)`);
       }
     } catch (err: any) {
-      console.error("Client generate teaching material error:", err);
-      return `Terjadi kesalahan saat menghubungi server: ${err.message || "Gagal menghasilkan materi."}`;
+      console.warn("Client generate teaching material fetch error, falling back to direct browser generation:", err);
     }
   }
 
-  const currentApiKey = apiKey || process.env.GEMINI_API_KEY || "";
+  const currentApiKey = apiKey || 
+    (typeof window !== "undefined" ? localStorage.getItem('gemini_api_key') : "") || 
+    (typeof process !== "undefined" ? process.env.GEMINI_API_KEY : "") || 
+    "";
+
   if (!currentApiKey.trim()) {
     throw new Error("Kunci API Gemini tidak ditemukan. Bapak/Ibu Guru dipersilakan untuk memasukkan Kunci API mandiri Anda melalui menu 'Pengaturan API' di kanan atas layar untuk melanjutkan.");
   }
+  const isBrowser = typeof window !== "undefined";
   const ai = new GoogleGenAI({ 
     apiKey: currentApiKey,
-    httpOptions: {
-      headers: {
-        'User-Agent': 'aistudio-build',
+    ...(isBrowser ? {} : {
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build',
+        }
       }
-    }
+    })
   });
 
   let prompt = "";
